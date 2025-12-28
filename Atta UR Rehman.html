@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lays Warehouse Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom smooth scroll and transitions */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Warehouse themed background */
+            background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.9)), url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+        .portal-card {
+            transition: all 0.3s ease;
+        }
+        .portal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        /* Glassmorphism utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .glass-dark {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- LANDING PAGE (Role Selection) -->
+    <div id="landing-section" class="min-h-screen flex flex-col items-center justify-center p-6 fade-in">
+        <div class="text-center mb-10 text-white">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-red-600 rounded-full mb-4 shadow-lg shadow-red-600/50">
+                <i data-lucide="package" class="w-10 h-10 text-white"></i>
+            </div>
+            <h1 class="text-4xl font-bold mb-2">Lays Warehouse Portal</h1>
+            <p class="text-slate-300 text-lg">Select your access portal to continue</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
+            <!-- Admin Portal Card -->
+            <button onclick="showLogin('Admin')" class="portal-card glass p-8 rounded-2xl text-center group hover:bg-red-50 border-b-4 border-red-600">
+                <div class="w-16 h-16 bg-red-100 rounded-2xl mx-auto mb-4 flex items-center justify-center group-hover:bg-red-200 transition-colors">
+                    <i data-lucide="shield-check" class="w-8 h-8 text-red-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Admin Portal</h3>
+                <p class="text-sm text-slate-500">For Warehouse Directors & System Admins</p>
+            </button>
+
+            <!-- Manager Portal Card -->
+            <button onclick="showLogin('Manager')" class="portal-card glass p-8 rounded-2xl text-center group hover:bg-blue-50 border-b-4 border-blue-600">
+                <div class="w-16 h-16 bg-blue-100 rounded-2xl mx-auto mb-4 flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+                    <i data-lucide="briefcase" class="w-8 h-8 text-blue-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Manager Portal</h3>
+                <p class="text-sm text-slate-500">For Shift Supervisors & Team Leads</p>
+            </button>
+
+            <!-- Employee Portal Card -->
+            <button onclick="showLogin('Employee')" class="portal-card glass p-8 rounded-2xl text-center group hover:bg-emerald-50 border-b-4 border-emerald-600">
+                <div class="w-16 h-16 bg-emerald-100 rounded-2xl mx-auto mb-4 flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
+                    <i data-lucide="hard-hat" class="w-8 h-8 text-emerald-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Employee Portal</h3>
+                <p class="text-sm text-slate-500">For Logistics Operators & Staff</p>
+            </button>
+        </div>
+        
+        <p class="mt-12 text-slate-500 text-xs">System v3.1.0 • Secure Connection</p>
+    </div>
+
+    <!-- GENERIC LOGIN SECTION (Dynamic content based on selection) -->
+    <div id="login-section" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="glass rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in relative">
+            <button onclick="showLanding()" class="absolute top-4 left-4 p-2 rounded-full bg-white/50 hover:bg-white text-slate-600 transition-colors">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+
+            <div id="login-header" class="bg-slate-800 p-8 text-center pt-12">
+                <i id="login-icon" data-lucide="lock" class="w-12 h-12 text-white mx-auto mb-3"></i>
+                <h2 id="login-title" class="text-2xl font-bold text-white">Login</h2>
+                <p id="login-subtitle" class="text-slate-300 text-sm">Please enter your credentials</p>
+            </div>
+            
+            <div class="p-8">
+                <form onsubmit="handleLogin(event)" class="space-y-5">
+                    <input type="hidden" id="login-role-target">
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                        <div class="relative">
+                            <input type="text" id="username" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none transition-all">
+                            <i data-lucide="at-sign" class="w-5 h-5 text-slate-400 absolute left-3 top-3.5"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" id="password" placeholder="Enter '1111'" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none transition-all">
+                            <i data-lucide="lock" class="w-5 h-5 text-slate-400 absolute left-3 top-3.5"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="login-btn" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-4 rounded-lg transition-colors shadow-lg flex items-center justify-center gap-2">
+                        <span>Sign In</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section (Hidden by default) -->
+    <div id="dashboard-section" class="hidden min-h-screen">
+        <!-- Sidebar -->
+        <aside class="fixed left-0 top-0 h-full w-64 glass-dark text-white transform -translate-x-full md:translate-x-0 transition-transform z-20" id="sidebar">
+            <div class="p-6 border-b border-slate-700/50 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-yellow-500 flex items-center justify-center font-bold text-lg text-red-700 shadow-md">
+                    L
+                </div>
+                <div>
+                    <h2 class="font-bold">Lays WMS</h2>
+                    <p class="text-xs text-slate-400">Warehouse Ops</p>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-2">
+                <div id="user-info" class="mb-6 p-4 rounded-xl bg-slate-800/50 border border-slate-700/50">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Logged in as</p>
+                    <p class="font-semibold text-white truncate" id="nav-username">User</p>
+                    <span class="inline-block mt-2 px-2 py-0.5 rounded text-xs font-medium bg-red-500/20 text-red-300 border border-red-500/30" id="nav-role">Role</span>
+                </div>
+
+                <nav class="space-y-1">
+                    <button onclick="switchView('dashboard')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-red-600 text-white shadow-lg shadow-red-500/20 transition-all hover:bg-red-500">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>Overview</span>
+                    </button>
+                    <button onclick="switchView('messages')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 text-slate-300 transition-all group relative">
+                        <i data-lucide="mail" class="w-5 h-5 group-hover:text-white"></i>
+                        <span>Logistics Mail</span>
+                        <span id="nav-msg-badge" class="hidden absolute right-4 top-3.5 w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
+                    </button>
+                    <button onclick="switchView('profile')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 text-slate-300 transition-all group">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 group-hover:text-white"></i>
+                        <span>My Shift</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="absolute bottom-0 w-full p-4 border-t border-slate-700/50">
+                <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-red-500/10 text-slate-400 hover:text-red-400 transition-all">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span>End Shift</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 min-h-screen transition-all duration-300">
+            <!-- Topbar -->
+            <header class="glass sticky top-0 z-10 px-6 py-4 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-4">
+                    <button class="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600" onclick="toggleSidebar()">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                         <h2 id="page-title" class="text-xl font-bold text-slate-800">Warehouse Overview</h2>
+                         <p class="text-xs text-slate-500">Unit: Lahore-North • Zone B</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="relative p-2 hover:bg-slate-100 rounded-full text-slate-500 transition-colors">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600 font-bold border border-red-200">
+                        <span id="header-avatar">U</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Area -->
+            <div id="content-area" class="p-6 md:p-8 max-w-7xl mx-auto fade-in">
+                <!-- Content injected via JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="modal-container" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 id="modal-title" class="font-semibold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4 text-red-600"></i>
+                    Compose Reply
+                </h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <!-- Context for Replies -->
+                <div id="modal-context-box" class="bg-red-50 p-3 rounded-lg border border-red-100">
+                    <p class="text-xs text-red-600 font-semibold mb-1">Replying to:</p>
+                    <p id="modal-context" class="text-sm text-slate-700 italic">"Subject here..."</p>
+                </div>
+
+                <!-- Subject Field (Visible only for Broadcast) -->
+                <div id="modal-subject-box" class="hidden">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Subject</label>
+                    <input type="text" id="modal-subject-input" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all" placeholder="Enter Broadcast Subject">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">To</label>
+                    <input type="text" id="modal-recipient" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded text-slate-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Message</label>
+                    <textarea id="modal-message" rows="4" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none resize-none" placeholder="Type your message..."></textarea>
+                </div>
+                <button onclick="sendMessage()" class="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+                    <span id="modal-btn-text">Send Reply</span> <i data-lucide="paper-airplane" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Add User Modal -->
+    <div id="user-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+             <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-semibold text-slate-800">Add New User</h3>
+                <button onclick="document.getElementById('user-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <input type="text" id="new-name" placeholder="Full Name" class="w-full px-4 py-2 bg-slate-50 border rounded-lg">
+                <input type="text" id="new-title" placeholder="Job Title" class="w-full px-4 py-2 bg-slate-50 border rounded-lg">
+                <select id="new-role" class="w-full px-4 py-2 bg-slate-50 border rounded-lg">
+                    <option value="Manager">Manager</option>
+                    <option value="Employee">Employee</option>
+                </select>
+                <div class="text-xs text-slate-500">Default Credentials: Admin / 1111</div>
+                <button onclick="submitNewUser()" class="w-full bg-red-600 text-white py-2 rounded-lg font-medium">Create User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Add Stock Modal -->
+    <div id="stock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+             <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-semibold text-slate-800">Update Inventory</h3>
+                <button onclick="document.getElementById('stock-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <select id="stock-item" class="w-full px-4 py-2 bg-slate-50 border rounded-lg">
+                    <option value="Masala Lays">Masala Lays</option>
+                    <option value="French Cheese">French Cheese</option>
+                    <option value="Kurkure">Kurkure</option>
+                    <option value="Salt Flavour">Salt Flavour</option>
+                    <option value="Yogurt Flavour">Yogurt Flavour</option>
+                </select>
+                <input type="number" id="stock-qty" placeholder="Quantity to Add" class="w-full px-4 py-2 bg-slate-50 border rounded-lg">
+                <button onclick="submitStock()" class="w-full bg-green-600 text-white py-2 rounded-lg font-medium">Add Stock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Dispatch Modal -->
+    <div id="dispatch-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+             <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-semibold text-slate-800">Dispatch Order</h3>
+                <button onclick="document.getElementById('dispatch-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm text-slate-600 mb-1">Select Item to Ship</label>
+                    <select id="dispatch-item" class="w-full px-4 py-2 bg-slate-50 border rounded-lg">
+                        <option value="Masala Lays">Masala Lays</option>
+                        <option value="French Cheese">French Cheese</option>
+                        <option value="Kurkure">Kurkure</option>
+                        <option value="Salt Flavour">Salt Flavour</option>
+                        <option value="Yogurt Flavour">Yogurt Flavour</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-600 mb-1">Quantity</label>
+                    <input type="number" id="dispatch-qty" placeholder="Units to dispatch" class="w-full px-4 py-2 bg-slate-50 border rounded-lg">
+                </div>
+                <div class="p-3 bg-blue-50 text-blue-700 text-xs rounded border border-blue-100 flex gap-2">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                    <span>This action will deduct stock from the main inventory immediately.</span>
+                </div>
+                <button onclick="submitDispatch()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-2 rounded-lg font-medium flex items-center justify-center gap-2">
+                    <i data-lucide="truck" class="w-4 h-4"></i> Confirm Dispatch
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA & STATE (LAYS WAREHOUSE CONTEXT) ---
+        
+        let users = [
+            { id: 'admin01', name: 'Tahir Rehman', role: 'Admin', title: 'Warehouse Director', username: 'Admin', password: '1111' },
+            { id: 'mgr01', name: 'Naqash', role: 'Manager', title: 'Shift Supervisor', username: 'Naqash', password: '1111' },
+            { id: 'mgr02', name: 'Saboor', role: 'Manager', title: 'Shift Supervisor', username: 'Saboor', password: '1111' },
+            { id: 'emp01', name: 'Employee 1', role: 'Employee', title: 'Logistics Operator', username: '1', password: '1111' },
+            { id: 'emp02', name: 'Employee 2', role: 'Employee', title: 'Logistics Operator', username: '2', password: '1111' },
+            { id: 'emp03', name: 'Employee 3', role: 'Employee', title: 'Logistics Operator', username: '3', password: '1111' },
+            { id: 'emp04', name: 'Employee 4', role: 'Employee', title: 'Logistics Operator', username: '4', password: '1111' }
+        ];
+
+        let messages = [];
+
+        let inventory = {
+            'Masala Lays': 0,
+            'French Cheese': 0,
+            'Kurkure': 0,
+            'Salt Flavour': 0,
+            'Yogurt Flavour': 0
+        };
+
+        let currentUser = null;
+
+        // --- NAVIGATION & UI ---
+        function showLanding() {
+            document.getElementById('landing-section').classList.remove('hidden');
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showLogin(role) {
+            document.getElementById('landing-section').classList.add('hidden');
+            document.getElementById('login-section').classList.remove('hidden');
+            
+            // Customize Login Screen based on Role
+            const header = document.getElementById('login-header');
+            const icon = document.getElementById('login-icon');
+            const btn = document.getElementById('login-btn');
+            const roleInput = document.getElementById('login-role-target');
+            const usernameInput = document.getElementById('username');
+            
+            roleInput.value = role;
+
+            if (role === 'Admin') {
+                header.className = 'bg-red-700 p-8 text-center pt-12 transition-colors';
+                icon.innerHTML = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'; // Shield Check
+                document.getElementById('login-title').innerText = 'Admin Portal';
+                btn.className = 'w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors shadow-lg flex items-center justify-center gap-2';
+                usernameInput.placeholder = "Enter 'Admin'";
+            } else if (role === 'Manager') {
+                header.className = 'bg-blue-600 p-8 text-center pt-12 transition-colors';
+                icon.innerHTML = '<rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>'; // Briefcase
+                document.getElementById('login-title').innerText = 'Manager Portal';
+                btn.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors shadow-lg flex items-center justify-center gap-2';
+                usernameInput.placeholder = "Enter Username (e.g. Naqash)";
+            } else {
+                header.className = 'bg-emerald-600 p-8 text-center pt-12 transition-colors';
+                icon.innerHTML = '<path d="M2 12h20"/><path d="M12 2v20"/>'; // Hard hat placeholder (simple cross)
+                icon.setAttribute('data-lucide', 'hard-hat'); 
+                document.getElementById('login-title').innerText = 'Employee Portal';
+                btn.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors shadow-lg flex items-center justify-center gap-2';
+                usernameInput.placeholder = "Enter Username (e.g. 1)";
+            }
+            lucide.createIcons();
+        }
+
+        // --- AUTH LOGIC ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById('login-role-target').value;
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if (!user || !pass) {
+                showToast('Please enter username and password', 'error');
+                return;
+            }
+
+            // Find user matching role, username (Admin), and password (1111)
+            const foundUser = users.find(u => u.username === user && u.password === pass && u.role === role);
+
+            if (foundUser) {
+                currentUser = foundUser;
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                initializeDashboard();
+                showToast(`Welcome to the ${role} Portal, ${currentUser.name}!`, 'success');
+            } else {
+                showToast('Invalid credentials for this portal', 'error');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            showLanding();
+        }
+
+        // --- DASHBOARD LOGIC ---
+        function initializeDashboard() {
+            document.getElementById('nav-username').innerText = currentUser.name;
+            document.getElementById('nav-role').innerText = currentUser.title; // Use Title (Director, etc)
+            document.getElementById('header-avatar').innerText = currentUser.name.charAt(0);
+            updateMessageBadges();
+            switchView('dashboard');
+        }
+
+        function switchView(viewName) {
+            const content = document.getElementById('content-area');
+            const title = document.getElementById('page-title');
+
+            if (viewName === 'dashboard') {
+                title.innerText = `${currentUser.role} Dashboard`;
+                renderDashboardContent(content);
+            } else if (viewName === 'messages') {
+                title.innerText = 'Logistics Mail';
+                renderMessagesContent(content);
+            } else if (viewName === 'profile') {
+                title.innerText = 'My Shift Data';
+                renderProfileContent(content);
+            }
+            lucide.createIcons();
+        }
+
+        function renderDashboardContent(container) {
+            let statsHtml = '';
+            
+            // Calculate total inventory count for display
+            const totalStock = Object.values(inventory).reduce((a, b) => a + b, 0);
+
+            // --- ADMIN (Warehouse Director) CONTENT ---
+            if (currentUser.role === 'Admin') {
+                statsHtml = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-gradient-to-br from-red-600 to-red-700 rounded-xl p-6 text-white shadow-lg shadow-red-500/30">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-red-100 text-sm font-medium">Total Inventory</p>
+                                    <h3 class="text-3xl font-bold mt-1">${totalStock} <span class="text-lg opacity-70">Units</span></h3>
+                                </div>
+                                <div class="p-2 bg-white/20 rounded-lg"><i data-lucide="package" class="w-6 h-6"></i></div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-slate-500 text-sm font-medium">Active Shipments</p>
+                                    <h3 class="text-3xl font-bold mt-1 text-emerald-600">0 <span class="text-sm font-normal text-slate-400">Trucks</span></h3>
+                                </div>
+                                <div class="p-2 bg-emerald-50 rounded-lg"><i data-lucide="truck" class="w-6 h-6 text-emerald-600"></i></div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-slate-500 text-sm font-medium">Staff On-Duty</p>
+                                    <h3 class="text-3xl font-bold mt-1 text-slate-800">${users.length}</h3>
+                                </div>
+                                <div class="p-2 bg-orange-50 rounded-lg"><i data-lucide="users" class="w-6 h-6 text-orange-600"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INVENTORY CONTROL PANEL (ADMIN ONLY) -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+                        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                            <h3 class="font-semibold text-slate-800">Inventory Control</h3>
+                            <button onclick="document.getElementById('stock-modal').classList.remove('hidden')" class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700 transition flex items-center gap-2">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Stock
+                            </button>
+                        </div>
+                        <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                            ${Object.entries(inventory).map(([key, val]) => `
+                                <div class="p-4 border rounded-lg bg-slate-50 text-center">
+                                    <p class="text-sm text-slate-500 mb-1">${key}</p>
+                                    <p class="text-2xl font-bold text-slate-800">${val}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                            <h3 class="font-semibold text-slate-800">Warehouse Staff Roster</h3>
+                            <button onclick="document.getElementById('user-modal').classList.remove('hidden')" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-red-700 transition flex items-center gap-2">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i> Add New User
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-slate-600">
+                                <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500">
+                                    <tr>
+                                        <th class="px-6 py-3">Name</th>
+                                        <th class="px-6 py-3">Position</th>
+                                        <th class="px-6 py-3">Status</th>
+                                        <th class="px-6 py-3 text-right">Zone</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${users.map(u => `
+                                        <tr class="hover:bg-slate-50/50 transition-colors">
+                                            <td class="px-6 py-3 font-medium text-slate-800">${u.name}</td>
+                                            <td class="px-6 py-3"><span class="px-2 py-1 rounded text-xs font-medium ${u.role === 'Admin' ? 'bg-purple-100 text-purple-700' : (u.role === 'Manager' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700')}">${u.title}</span></td>
+                                            <td class="px-6 py-3"><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active</span></td>
+                                            <td class="px-6 py-3 text-right text-slate-500">Zone B</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            
+            // --- MANAGER (Shift Supervisor) CONTENT ---
+            } else if (currentUser.role === 'Manager') {
+                statsHtml = `
+                   <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl p-8 text-white mb-8 shadow-lg shadow-yellow-500/20">
+                        <h2 class="text-2xl font-bold mb-2 flex items-center gap-2"><i data-lucide="alert-triangle" class="w-6 h-6"></i> Stock Levels</h2>
+                        <p class="opacity-90 font-medium text-yellow-900">Current Masala Lays Stock: ${inventory['Masala Lays']} units</p>
+                   </div>
+                   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                            <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i data-lucide="loader" class="w-5 h-5 text-red-500"></i> Live Inventory</h3>
+                            <div class="space-y-4">
+                                ${Object.entries(inventory).map(([key, val]) => `
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1"><span>${key}</span> <span class="font-bold text-slate-700">${val}</span></div>
+                                        <div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-red-500 h-2 rounded-full" style="width: ${Math.min(val/10, 100)}%"></div></div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                   </div>
+                `;
+            
+            // --- EMPLOYEE (Logistics Operator) CONTENT ---
+            } else {
+                statsHtml = `
+                    <div class="bg-white rounded-xl p-8 border border-slate-100 shadow-sm mb-6">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center text-red-600">
+                                <i data-lucide="clipboard-check" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-800">Dispatch Management</h2>
+                                <p class="text-slate-500">Date: Dec 17, 2025</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                             <div class="p-6 bg-slate-50 rounded-xl border border-slate-100">
+                                <h3 class="font-semibold text-slate-800 mb-2">Outgoing Shipments</h3>
+                                <p class="text-sm text-slate-500 mb-4">Use this panel to log dispatch orders and remove items from inventory.</p>
+                                <button onclick="document.getElementById('dispatch-modal').classList.remove('hidden')" class="w-full bg-slate-800 text-white px-4 py-3 rounded-lg hover:bg-slate-900 transition flex items-center justify-center gap-2 font-medium">
+                                    <i data-lucide="package-minus" class="w-4 h-4"></i> Create New Dispatch
+                                </button>
+                             </div>
+
+                             <div class="mt-6">
+                                <h4 class="text-sm font-semibold text-slate-600 mb-3">Live Stock Reference</h4>
+                                <div class="grid grid-cols-2 gap-3">
+                                    ${Object.entries(inventory).map(([key, val]) => `
+                                        <div class="p-3 bg-white border border-slate-100 rounded-lg text-center shadow-sm">
+                                            <p class="text-xs text-slate-400 uppercase">${key}</p>
+                                            <p class="text-lg font-bold text-slate-700">${val}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = statsHtml;
+        }
+
+        function renderMessagesContent(container) {
+            const myMessages = messages.filter(m => m.to === currentUser.id || m.fromId === currentUser.id);
+            
+            let html = '';
+            
+            // ADMIN BROADCAST BUTTON
+            if (currentUser.role === 'Admin') {
+                 html += `<div class="mb-4 flex justify-end">
+                            <button onclick="openBroadcastModal()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors shadow-sm font-medium">
+                                <i data-lucide="megaphone" class="w-4 h-4"></i> Broadcast to All
+                            </button>
+                         </div>`;
+            }
+
+            if (myMessages.length === 0) {
+                html += `
+                    <div class="text-center py-12 bg-white rounded-xl border border-slate-100 shadow-sm">
+                        <i data-lucide="inbox" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                        <p class="text-slate-500">No logistics mail found.</p>
+                    </div>`;
+                container.innerHTML = html;
+                return;
+            }
+
+            html += `<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden divide-y divide-slate-100">`;
+            
+            myMessages.forEach(m => {
+                const isReceived = m.to === currentUser.id;
+                html += `
+                    <div class="p-4 hover:bg-slate-50 transition-colors flex flex-col md:flex-row gap-4 items-start md:items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 rounded-full ${isReceived ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'} flex items-center justify-center font-bold">
+                                ${isReceived ? m.from.charAt(0) : 'Me'}
+                            </div>
+                        </div>
+                        <div class="flex-grow min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-semibold text-slate-800 truncate">${isReceived ? m.from : 'To: ' + getRecipientName(m.to)}</span>
+                                ${!m.read && isReceived ? '<span class="w-2 h-2 rounded-full bg-blue-500"></span>' : ''}
+                                <span class="text-xs text-slate-400 ml-auto">${m.time}</span>
+                            </div>
+                            <p class="text-sm font-medium text-slate-700 mb-0.5 truncate">${m.subject}</p>
+                            <p class="text-sm text-slate-500 truncate">${m.body}</p>
+                        </div>
+                        <div class="flex-shrink-0 flex gap-2">
+                             ${isReceived ? 
+                              `<button onclick="openReplyModal('${m.fromId}', '${m.from}', '${m.subject}')" class="text-xs bg-red-50 text-red-600 px-3 py-1.5 rounded-lg hover:bg-red-100 transition-colors flex items-center gap-1 font-medium border border-red-100"><i data-lucide="reply" class="w-3 h-3"></i> Reply</button>` 
+                              : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+        
+        function renderProfileContent(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-8 max-w-2xl mx-auto">
+                    <div class="text-center mb-8">
+                        <div class="w-24 h-24 bg-slate-100 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold text-slate-400 border-4 border-white shadow-lg">
+                            ${currentUser.name.charAt(0)}
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">${currentUser.name}</h2>
+                        <p class="text-slate-500">${currentUser.title}</p>
+                        <p class="text-xs text-red-500 mt-1 font-semibold">ID: ${currentUser.id.toUpperCase()}</p>
+                    </div>
+                    
+                    <div class="grid gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Official Name</label>
+                            <input type="text" value="${currentUser.name}" readonly class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">System Username</label>
+                            <input type="text" value="${currentUser.username}" readonly class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Assigned Zone</label>
+                            <input type="text" value="Zone B - Raw Materials" readonly class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- NEW ADMIN FUNCTIONS ---
+        function submitNewUser() {
+            const name = document.getElementById('new-name').value;
+            const title = document.getElementById('new-title').value;
+            const role = document.getElementById('new-role').value;
+
+            if(!name || !title) {
+                alert("Please fill all fields");
+                return;
+            }
+
+            const newUser = {
+                id: 'user' + (users.length + 1),
+                name: name,
+                role: role,
+                title: title,
+                username: name, // Updated: Uses the user's name as login
+                password: '1111'   // Default per requirement
+            };
+
+            users.push(newUser);
+            document.getElementById('user-modal').classList.add('hidden');
+            document.getElementById('new-name').value = '';
+            document.getElementById('new-title').value = '';
+            
+            // Refresh Dashboard
+            renderDashboardContent(document.getElementById('content-area'));
+            showToast(`User Created! Login: ${newUser.username} / 1111`, 'success');
+        }
+
+        function submitStock() {
+            const item = document.getElementById('stock-item').value;
+            const qty = parseInt(document.getElementById('stock-qty').value);
+
+            if(!qty || qty <= 0) return;
+
+            inventory[item] += qty;
+            
+            document.getElementById('stock-modal').classList.add('hidden');
+            document.getElementById('stock-qty').value = '';
+            
+            // Refresh Dashboard
+            renderDashboardContent(document.getElementById('content-area'));
+            showToast('Inventory Updated', 'success');
+        }
+
+        // --- EMPLOYEE DISPATCH FUNCTION ---
+        function submitDispatch() {
+            const item = document.getElementById('dispatch-item').value;
+            const qty = parseInt(document.getElementById('dispatch-qty').value);
+
+            if(!qty || qty <= 0) {
+                showToast("Please enter a valid quantity.", "error");
+                return;
+            }
+
+            if (inventory[item] < qty) {
+                showToast(`Insufficient Stock! Only ${inventory[item]} available.`, "error");
+                return;
+            }
+
+            // Deduct Stock
+            inventory[item] -= qty;
+            
+            document.getElementById('dispatch-modal').classList.add('hidden');
+            document.getElementById('dispatch-qty').value = '';
+            
+            // Refresh Dashboard
+            renderDashboardContent(document.getElementById('content-area'));
+            showToast(`Order Dispatched: ${qty} units of ${item}`, 'success');
+        }
+
+
+        // --- UTILS & HELPERS ---
+        function getRecipientName(id) {
+            const u = users.find(x => x.id === id);
+            return u ? u.name : id;
+        }
+
+        function openReplyModal(fromId, fromName, subject) {
+            document.getElementById('modal-container').classList.remove('hidden');
+            // Show Context Box, Hide Subject Input
+            document.getElementById('modal-context-box').classList.remove('hidden');
+            document.getElementById('modal-subject-box').classList.add('hidden');
+            
+            document.getElementById('modal-title').innerHTML = `<i data-lucide="send" class="w-4 h-4 text-red-600"></i> Compose Reply`;
+            document.getElementById('modal-context').innerText = `Re: ${subject}`;
+            document.getElementById('modal-recipient').value = fromName;
+            document.getElementById('modal-btn-text').innerText = 'Send Reply';
+            
+            document.getElementById('modal-container').dataset.toId = fromId;
+            document.getElementById('modal-container').dataset.subject = `Re: ${subject}`;
+            lucide.createIcons();
+        }
+
+        function openBroadcastModal() {
+            document.getElementById('modal-container').classList.remove('hidden');
+            // Hide Context Box, Show Subject Input
+            document.getElementById('modal-context-box').classList.add('hidden');
+            document.getElementById('modal-subject-box').classList.remove('hidden');
+            
+            document.getElementById('modal-title').innerHTML = `<i data-lucide="megaphone" class="w-4 h-4 text-red-600"></i> Broadcast Message`;
+            document.getElementById('modal-recipient').value = "All Active Users";
+            document.getElementById('modal-btn-text').innerText = 'Send Broadcast';
+            
+            document.getElementById('modal-container').dataset.toId = 'ALL';
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+            document.getElementById('modal-message').value = '';
+            document.getElementById('modal-subject-input').value = ''; // Clear subject
+        }
+
+        function sendMessage() {
+            const container = document.getElementById('modal-container');
+            const toId = container.dataset.toId;
+            let subject = container.dataset.subject;
+            const body = document.getElementById('modal-message').value;
+            
+            if(!body.trim()) return;
+
+            // Handle Broadcast
+            if (toId === 'ALL') {
+                const inputSubject = document.getElementById('modal-subject-input').value;
+                if (!inputSubject.trim()) {
+                    alert("Please enter a subject for the broadcast.");
+                    return;
+                }
+                subject = inputSubject;
+
+                // Send to all users except self
+                users.forEach(u => {
+                    if (u.id !== currentUser.id) {
+                        const newMsg = {
+                            id: messages.length + 1,
+                            fromId: currentUser.id,
+                            from: currentUser.name,
+                            to: u.id,
+                            subject: subject,
+                            body: body,
+                            read: false,
+                            time: 'Just now'
+                        };
+                        messages.unshift(newMsg);
+                    }
+                });
+                showToast('Broadcast sent successfully!', 'success');
+
+            } else {
+                // Normal Single Message
+                const newMsg = {
+                    id: messages.length + 1,
+                    fromId: currentUser.id,
+                    from: currentUser.name,
+                    to: toId,
+                    subject: subject,
+                    body: body,
+                    read: false,
+                    time: 'Just now'
+                };
+                messages.unshift(newMsg);
+                showToast('Message dispatched!', 'success');
+            }
+            
+            closeModal();
+            
+            const title = document.getElementById('page-title').innerText;
+            if(title === 'Logistics Mail') {
+                renderMessagesContent(document.getElementById('content-area'));
+                lucide.createIcons();
+            }
+        }
+
+        function updateMessageBadges() {
+            if(!currentUser) return;
+            const count = messages.filter(m => m.to === currentUser.id && !m.read).length;
+            const badge = document.getElementById('nav-msg-badge');
+            
+            if(count > 0) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white font-medium transform transition-all duration-300 translate-y-10 opacity-0 z-50 flex items-center gap-2 ${type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-red-600' : 'bg-slate-800')}`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-5 h-5"></i> ${message}`;
+            
+            document.body.appendChild(toast);
+            lucide.createIcons();
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        lucide.createIcons();
+        
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if(isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+            }
+        }
+    </script>
+</body>
+</html>
